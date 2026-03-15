@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		AA3BFB462F52CB88000ABD77 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA3BFB452F52CB88000ABD77 /* Localizable.xcstrings */; };
+		AA5AB4312F65016A004B8B26 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = AA5AB4302F65016A004B8B26 /* Lottie */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -16,7 +17,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		AA3BFB322F52C418000ABD77 /* Exceptions for "IPTV" folder in "IPTV" target */ = {
+		AACCBBDD0011002200334455 /* Exceptions for "IPTV" folder in "IPTV" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -29,7 +30,7 @@
 		AA3BFAED2F52A890000ABD77 /* IPTV */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				AA3BFB322F52C418000ABD77 /* Exceptions for "IPTV" folder in "IPTV" target */,
+				AACCBBDD0011002200334455 /* Exceptions for "IPTV" folder in "IPTV" target */,
 			);
 			path = IPTV;
 			sourceTree = "<group>";
@@ -46,6 +47,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA5AB4312F65016A004B8B26 /* Lottie in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -91,6 +93,7 @@
 			);
 			name = IPTV;
 			packageProductDependencies = (
+				AA5AB4302F65016A004B8B26 /* Lottie */,
 			);
 			productName = IPTV;
 			productReference = AA3BFAEB2F52A890000ABD77 /* IPTV.app */;
@@ -121,6 +124,9 @@
 			);
 			mainGroup = AA3BFAE22F52A890000ABD77;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				AA5AB42F2F65016A004B8B26 /* XCRemoteSwiftPackageReference "lottie-spm" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AA3BFAEC2F52A890000ABD77 /* Products */;
 			projectDirPath = "";
@@ -287,7 +293,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = IPTV/Info.plist;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = NO;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -320,7 +326,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = IPTV/Info.plist;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = NO;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -364,6 +370,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		AA5AB42F2F65016A004B8B26 /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-spm.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AA5AB4302F65016A004B8B26 /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA5AB42F2F65016A004B8B26 /* XCRemoteSwiftPackageReference "lottie-spm" */;
+			productName = Lottie;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AA3BFAE32F52A890000ABD77 /* Project object */;
 }

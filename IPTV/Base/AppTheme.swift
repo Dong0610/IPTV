@@ -445,6 +445,8 @@ struct IndeterminateLinearProgressBar: View {
 // MARK: - APP IMAGE (Chaining style)
 // ============================================================
 
+import SwiftUI
+
 struct AppImage: View {
     var _systemName: String?
     var _name: String?
@@ -458,18 +460,18 @@ struct AppImage: View {
     var _clipCircle: Bool = false
     var _opacity: Double = 1.0
     var _border: (Color, CGFloat)?
+    var _isTemplate: Bool = false
 
     @Environment(\.theme) private var theme
 
-    // Init system icon
     init(systemName: String) {
         self._systemName = systemName
+        self._isTemplate = true
     }
 
-    // Init asset image
     init(name: String) {
         self._name = name
-        self._size = 100
+        self._size = 24
     }
 
     var body: some View {
@@ -477,14 +479,18 @@ struct AppImage: View {
             if let _systemName {
                 Image(systemName: _systemName)
                     .resizable()
+                    .renderingMode(.template)
                     .aspectRatio(contentMode: _contentMode)
                     .frame(width: _width ?? _size, height: _height ?? _size)
                     .foregroundColor(_color ?? theme.textPrimary)
+
             } else if let _name {
                 Image(_name)
                     .resizable()
+                    .renderingMode(_isTemplate ? .template : .original)
                     .aspectRatio(contentMode: _contentMode)
                     .frame(width: _width ?? _size, height: _height ?? _size)
+                    .foregroundColor(_isTemplate ? (_color ?? theme.textPrimary) : nil)
             }
         }
         .if(_cornerRadius > 0) { $0.cornerRadius(_cornerRadius) }
@@ -500,18 +506,99 @@ struct AppImage: View {
 
     // MARK: - Chaining
 
-    func size(_ value: CGFloat) -> AppImage { var c = self; c._size = value; c._width = value; c._height = value; return c }
-    func width(_ value: CGFloat) -> AppImage { var c = self; c._width = value; return c }
-    func height(_ value: CGFloat) -> AppImage { var c = self; c._height = value; return c }
-    func frame(_ w: CGFloat, _ h: CGFloat) -> AppImage { var c = self; c._width = w; c._height = h; return c }
-    func color(_ color: Color) -> AppImage { var c = self; c._color = color; return c }
-    func contentMode(_ mode: ContentMode) -> AppImage { var c = self; c._contentMode = mode; return c }
-    func fill() -> AppImage { var c = self; c._contentMode = .fill; return c }
-    func fit() -> AppImage { var c = self; c._contentMode = .fit; return c }
-    func cornerRadius(_ value: CGFloat) -> AppImage { var c = self; c._cornerRadius = value; return c }
-    func circle() -> AppImage { var c = self; c._clipCircle = true; return c }
-    func border(_ color: Color, width: CGFloat = 1.5) -> AppImage { var c = self; c._border = (color, width); return c }
-    func opacity(_ value: Double) -> AppImage { var c = self; c._opacity = value; return c }
+    func size(_ value: CGFloat) -> AppImage {
+        var c = self
+        c._size = value
+        c._width = value
+        c._height = value
+        return c
+    }
+
+    func width(_ value: CGFloat) -> AppImage {
+        var c = self
+        c._width = value
+        return c
+    }
+
+    func height(_ value: CGFloat) -> AppImage {
+        var c = self
+        c._height = value
+        return c
+    }
+
+    func frame(_ w: CGFloat, _ h: CGFloat) -> AppImage {
+        var c = self
+        c._width = w
+        c._height = h
+        return c
+    }
+
+    func color(_ color: Color) -> AppImage {
+        var c = self
+        c._color = color
+        return c
+    }
+
+    func tint(_ color: Color) -> AppImage {
+        var c = self
+        c._color = color
+        c._isTemplate = true
+        return c
+    }
+
+    func original() -> AppImage {
+        var c = self
+        c._isTemplate = false
+        return c
+    }
+
+    func template() -> AppImage {
+        var c = self
+        c._isTemplate = true
+        return c
+    }
+
+    func contentMode(_ mode: ContentMode) -> AppImage {
+        var c = self
+        c._contentMode = mode
+        return c
+    }
+
+    func fill() -> AppImage {
+        var c = self
+        c._contentMode = .fill
+        return c
+    }
+
+    func fit() -> AppImage {
+        var c = self
+        c._contentMode = .fit
+        return c
+    }
+
+    func cornerRadius(_ value: CGFloat) -> AppImage {
+        var c = self
+        c._cornerRadius = value
+        return c
+    }
+
+    func circle() -> AppImage {
+        var c = self
+        c._clipCircle = true
+        return c
+    }
+
+    func border(_ color: Color, width: CGFloat = 1.5) -> AppImage {
+        var c = self
+        c._border = (color, width)
+        return c
+    }
+
+    func opacity(_ value: Double) -> AppImage {
+        var c = self
+        c._opacity = value
+        return c
+    }
 }
 struct AppSpacer: View {
     var width: CGFloat? = nil

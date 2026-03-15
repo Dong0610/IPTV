@@ -13,6 +13,9 @@
         }
       }
     },
+    "IPTV" : {
+
+    },
     "language" : {
       "extractionState" : "manual",
       "localizations" : {

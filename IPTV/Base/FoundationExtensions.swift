@@ -2,6 +2,89 @@ import Foundation
 import SwiftUI
 
 // ============================================================
+// MARK: - SCOPE FUNCTIONS (Kotlin style)
+// ============================================================
+
+protocol ScopeFunction {}
+extension ScopeFunction {
+
+    @discardableResult
+    func apply(_ block: (Self) -> Void) -> Self {
+        block(self)
+        return self
+    }
+
+    @discardableResult
+    func also(_ block: (Self) -> Void) -> Self {
+        block(self)
+        return self
+    }
+
+    func run<R>(_ block: (Self) -> R) -> R {
+        block(self)
+    }
+
+    func letIt<R>(_ block: (Self) -> R) -> R {
+        block(self)
+    }
+}
+
+extension NSObject: ScopeFunction {}
+extension String: ScopeFunction {}
+extension Int: ScopeFunction {}
+extension Array: ScopeFunction {}
+
+func run<R>(_ block: () -> R) -> R {
+    block()
+}
+
+@discardableResult
+func apply<T>(_ value: T, _ block: (inout T) -> Void) -> T {
+    var copy = value
+    block(&copy)
+    return copy
+}
+
+@discardableResult
+func also<T>(_ value: T, _ block: (T) -> Void) -> T {
+    block(value)
+    return value
+}
+
+// ============================================================
+// MARK: - OPTIONAL SCOPE
+// ============================================================
+
+extension Optional {
+
+    func letIt<R>(_ block: (Wrapped) -> R) -> R? {
+        guard let self else { return nil }
+        return block(self)
+    }
+
+    func also(_ block: (Wrapped) -> Void) -> Wrapped? {
+        guard let self else { return nil }
+        block(self)
+        return self
+    }
+}
+
+// ============================================================
+// MARK: - takeIf / takeUnless
+// ============================================================
+
+extension Comparable {
+
+    func takeIf(_ predicate: (Self) -> Bool) -> Self? {
+        predicate(self) ? self : nil
+    }
+
+    func takeUnless(_ predicate: (Self) -> Bool) -> Self? {
+        predicate(self) ? nil : self
+    }
+}
+
+// ============================================================
 // MARK: - STRING
 // ============================================================
 
@@ -13,6 +96,7 @@ func stringRes(_ key: String) -> String {
         bundle: .main
     )
 }
+
 extension String {
     var isBlank: Bool { trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     var isNotEmpty: Bool { !isEmpty }
@@ -54,6 +138,7 @@ extension String {
     var toInt: Int? { Int(self) }
     var toDouble: Double? { Double(self) }
     var localized: String { NSLocalizedString(self, comment: "") }
+    var orEmpty: String { self }
 
     var formattedNumber: String {
         guard let number = Double(self) else { return self }
@@ -68,6 +153,18 @@ extension String {
         formatter.locale = Locale.current
         return formatter.date(from: self)
     }
+
+    func ifEmpty(_ defaultValue: () -> String) -> String {
+        isEmpty ? defaultValue() : self
+    }
+
+    func ifBlank(_ defaultValue: () -> String) -> String {
+        isBlank ? defaultValue() : self
+    }
+
+    func takeIf(_ predicate: (String) -> Bool) -> String? {
+        predicate(self) ? self : nil
+    }
 }
 
 // ============================================================
@@ -77,6 +174,7 @@ extension String {
 extension Optional where Wrapped == String {
     var isNilOrEmpty: Bool { self?.isEmpty ?? true }
     var isNilOrBlank: Bool { self?.isBlank ?? true }
+    var orEmpty: String { self ?? "" }
 
     func orDefault(_ defaultValue: String = "") -> String {
         isNilOrEmpty ? defaultValue : self!
@@ -139,11 +237,71 @@ extension Array {
         indices.contains(index) ? self[index] : nil
     }
 
+    mutating func move(where predicate: (Element) -> Bool, to index: Int) {
+        guard let fromIndex = firstIndex(where: predicate),
+              fromIndex != index else { return }
+        let item = remove(at: fromIndex)
+        insert(item, at: Swift.min(index, count))
+    }
+
+    func sortedBy<T: Comparable>(_ keyPath: KeyPath<Element, T>) -> [Element] {
+        sorted { $0[keyPath: keyPath] < $1[keyPath: keyPath] }
+    }
+
+    func sortedByDescending<T: Comparable>(_ keyPath: KeyPath<Element, T>) -> [Element] {
+        sorted { $0[keyPath: keyPath] > $1[keyPath: keyPath] }
+    }
+
+    mutating func sortBy<T: Comparable>(_ keyPath: KeyPath<Element, T>) {
+        sort { $0[keyPath: keyPath] < $1[keyPath: keyPath] }
+    }
+
+    mutating func sortByDescending<T: Comparable>(_ keyPath: KeyPath<Element, T>) {
+        sort { $0[keyPath: keyPath] > $1[keyPath: keyPath] }
+    }
+
     func chunked(_ size: Int) -> [[Element]] {
         stride(from: 0, to: count, by: size).map {
             Array(self[$0..<Swift.min($0 + size, count)])
         }
     }
+
+    func forEachIndexed(_ body: (Int, Element) -> Void) {
+        for (index, element) in enumerated() {
+            body(index, element)
+        }
+    }
+
+    func mapIndexed<T>(_ transform: (Int, Element) -> T) -> [T] {
+        enumerated().map { transform($0.offset, $0.element) }
+    }
+
+    func filterIndexed(_ predicate: (Int, Element) -> Bool) -> [Element] {
+        enumerated().filter { predicate($0.offset, $0.element) }.map(\.element)
+    }
+
+    func none(_ predicate: (Element) -> Bool) -> Bool {
+        !contains(where: predicate)
+    }
+
+    func groupBy<K: Hashable>(_ keySelector: (Element) -> K) -> [K: [Element]] {
+        Dictionary(grouping: self, by: keySelector)
+    }
+
+    func associateBy<K: Hashable>(_ keySelector: (Element) -> K) -> [K: Element] {
+        Dictionary(uniqueKeysWithValues: map { (keySelector($0), $0) })
+    }
+
+    func distinctBy<K: Hashable>(_ keySelector: (Element) -> K) -> [Element] {
+        var seen = Set<K>()
+        return filter { seen.insert(keySelector($0)).inserted }
+    }
+
+    func takeIf(_ predicate: ([Element]) -> Bool) -> [Element]? {
+        predicate(self) ? self : nil
+    }
+
+    var orEmpty: [Element] { self }
 }
 
 extension Array where Element: Equatable {
@@ -165,6 +323,12 @@ extension Array where Element: Equatable {
         } else {
             append(element)
         }
+    }
+}
+
+extension Optional where Wrapped: Collection {
+    var orEmpty: [Wrapped.Element] {
+        (self as? [Wrapped.Element]) ?? []
     }
 }
 

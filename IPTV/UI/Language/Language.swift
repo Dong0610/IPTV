@@ -1,10 +1,27 @@
 import Foundation
 
+
+enum LanguageScreenType{
+    case loading
+    case language1
+    case language2
+}
+
+
+final class LanguageHelper {
+    static  var langCodeDefault: String  = "en"
+    
+    static func initLangDefault(){
+        langCodeDefault = Locale.current.language.languageCode?.identifier ?? "en"
+    }
+}
+
 struct LanguageItem: Codable, Identifiable, Hashable {
     let id: String
     let name: String
     let asset: String
     var isSelected: Bool = false
+    var isDefautl: Bool = false
 }
 let languageList: [LanguageItem] = [
     .init(id: "ar",          name: "العربية",                 asset: "ic_flag_arab"),
